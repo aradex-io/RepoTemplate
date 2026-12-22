@@ -7,7 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "./scripts/bootstrap.sh >/dev/null 2>&1 || true"
+            "command": "./scripts/bootstrap.sh 2>&1 >/dev/null | tail -n 5 || true"
           }
         ]
       }
@@ -24,7 +24,9 @@
       "Bash(git checkout:*)",
       "Bash(git push:*)",
       "Bash(./scripts/bootstrap.sh)",
-      "Bash(./scripts/test.sh)",
+      "Bash(./scripts/test.sh:*)",
+      "Bash(./scripts/decision-dashboard.sh:*)",
+      "Bash(scripts/decision-dashboard.sh:*)",
       "Bash(./scripts/lint.sh)",
       "Bash(./scripts/check-changelog.sh:*)",
       "Bash(scripts/codex-review.sh:*)"

@@ -2,7 +2,9 @@
 
 Tool-neutral operating rules for any AI coding agent in this repo. This mirrors
 `CLAUDE.md`; that file is the source of truth. If you are Claude Code, read
-`CLAUDE.md`. If you are another agent, these are your rules.
+`CLAUDE.md`. If you are another agent, these are your rules, and you must also
+read `CLAUDE.md` §4 ("Delivery standard") before acting: it is written for every
+agent, and this file only summarizes it.
 
 ## Core principles
 
@@ -11,17 +13,22 @@ Tool-neutral operating rules for any AI coding agent in this repo. This mirrors
 - **Surgical changes.** Touch only what the task needs; match existing style; no
   drive-by refactors.
 - **Honesty.** Report real test results. Never claim unverified success.
-- **Triage tasks to the right model by complexity (mandatory).** **Fable 5** —
-  the hardest planning and the nuanced big-picture context/analysis work only
-  (understanding a whole codebase to find the real gaps or set direction).
-  **Opus 5** — the default for planning (write/review plans, design, non-trivial
-  analysis) and for complex execution. **Sonnet (latest)** — basic planning for
-  small, well-scoped changes, and pure/straightforward execution (code an
-  approved plan, changelog, mechanical edits). Sonnet is the floor; Haiku is not
-  part of the ladder. Agents encode the common path — `planner`/`plan-reviewer`
-  on Opus 5, `implementer`/`codex-reviewer`/`changelog-keeper` on Sonnet;
-  escalate whole-codebase or direction-setting work to Fable 5 and complex
-  implementation to Opus 5. Never leave hard planning on Sonnet.
+
+## Delivery standard (summary of `CLAUDE.md` §4)
+
+- **Orchestrate by tier.** The main session dispatches subagents by complexity.
+  Top, used rarely: Fable, Mythos for cyber, or Astra. Middle, for most reasoning:
+  Opus 5.6, Sol 6.1/6.2, or Sol 6 with Daybreak for cyber. Floor, for
+  straightforward work: Sonnet 5.6 or Terra 6.1/6.2.
+- **Use both providers.** The family that did not write the work reviews it.
+- **One item at a time:** execute, commit, PR, merge, delete the branch.
+- **Test lightly during a run.** Anything over 5 minutes runs once, after the last
+  item. Testing stays under about 10% of development time.
+- **Name plans and roadmaps by version**, not date. Every item has a version.
+- **Medium or larger work needs a reviewed plan.** Two rounds at most; the rest goes
+  to `docs/planning-deficiencies.md`, audited at the end of the run.
+- **Keep docs, the knowledge graph and the decision dashboard current.** Owner
+  questions go to the dashboard, not into chat.
 
 ## Version control
 
@@ -31,23 +38,22 @@ Tool-neutral operating rules for any AI coding agent in this repo. This mirrors
 - **Attribute all authorship to the maintainer** — `d0sf3t <github@aradex.io>`
   (`user.name`/`user.email`). Never add a `Co-Authored-By: Claude`/Anthropic
   trailer or a "Generated with Claude Code" line to any commit or PR.
-- No pull requests unless a human explicitly asks.
+- Every finished item gets a PR, is merged once checks pass, and its branch is deleted.
 
 ## Changelog
 
 - Update `CHANGELOG.md` (`Unreleased`) in the **same commit** as any user-visible
   change. Format: [Keep a Changelog](https://keepachangelog.com).
 
-## Plan review via Codex (mandatory for non-trivial work)
+## Plan review
 
-1. Write the plan to `docs/plans/<date>-<slug>.md` (`docs/plans/TEMPLATE.md`).
-2. Review it with: `scripts/codex-review.sh docs/plans/<date>-<slug>.md`
-3. The script runs **`codex exec`** (non-interactive, read-only) and **appends the
-   review to the plan as a `## Appendix: Codex Review` section.**
+1. Write the plan to `docs/plans/vX.Y.Z-<slug>.md` (`docs/plans/TEMPLATE.md`).
+2. Review it with `scripts/codex-review.sh <plan>`, which runs `codex exec`
+   read-only and appends a `## Appendix: Plan Review` section.
+3. If Codex wrote the plan, a Claude reviewer reviews it instead and appends the same section.
 
-Constraints: use `codex exec` only. **Not** an interactive Codex session, **not**
-the Codex bridge / MCP / IDE integration. Codex reviews read-only; it must not
-edit files. The review lives as text in the plan file, committed with the plan.
+Not an interactive Codex session, and not the Codex bridge, MCP or IDE integration.
+The reviewer edits nothing. The review is committed with the plan.
 
 ## Memory
 
@@ -68,5 +74,6 @@ edit files. The review lives as text in the plan file, committed with the plan.
 
 ## Done means
 
-Builds, lints, tests pass; changelog updated; atomic commits on a branch;
-non-trivial work has a Codex-reviewed plan; docs/ADRs updated; no secrets.
+An item: builds, lints and passes quick tests; changelog and docs updated; medium or
+larger work has a reviewed plan; no secrets; merged, with the branch gone. A run: the
+full suite passes on `main`, deficiencies are audited, and nothing is left open.

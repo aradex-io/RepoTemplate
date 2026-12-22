@@ -10,13 +10,18 @@ Set up the dev environment. **Stub** — detects the manifest (`package.json`,
 `pyproject.toml`, `go.mod`) and prints the install command; replace the body with
 your real setup. Idempotent so it's safe from CI and the SessionStart hook.
 
-- **Args/env:** none. **Exit:** `0`.
+It also fetches the pinned decision dashboard and only warns if it cannot.
 
-## `test.sh`
+- **Args:** none. **Env:** those of `decision-dashboard.sh`. **Exit:** `0`.
 
-Run the full test suite. **Stub** that dispatches by stack and otherwise exits `0`.
+## `test.sh [quick|full]`
 
-- **Exit:** non-zero on any failure — CI and agents rely on this. Wire it to your
+`quick` (default) is for use during a run and on every PR; `full` runs once, after the
+last item. Both run `tests/scripts/run.sh`, which checks these scripts. For your own code
+it is a **stub** that dispatches by stack: npm `test:quick`, pytest `-m "not slow"` and
+`go test -short` for quick.
+
+- **Exit:** `2` for an unknown mode; otherwise non-zero on any failure — CI and agents rely on this. Wire it to your
   real runner before trusting CI.
 
 ## `lint.sh`
@@ -25,8 +30,8 @@ Lint + format check. **Stub** that dispatches by stack and otherwise exits `0`.
 
 - **Exit:** non-zero on any violation.
 
-> ⚠️ `bootstrap.sh`, `test.sh`, and `lint.sh` ship as **no-op stubs that exit 0**
-> so CI is green out of the box — they check nothing until you wire them up.
+> ⚠️ `bootstrap.sh`, `test.sh`, and `lint.sh` **check nothing of your own code and exit 0**
+> until you wire them up, so CI is green out of the box.
 
 ## `codex-review.sh <plan.md>`
 
@@ -34,8 +39,17 @@ Review a plan and append `## Appendix: Plan Review`. Full detail in
 [plan review](./plan-review.md).
 
 - **Args:** path to a plan markdown file (required).
-- **Env:** `CODEX_REVIEW_MODEL`, `REVIEW_BACKEND`, `REVIEW_FALLBACK_CMD`.
-- **Exit:** `0` ok · `1` missing/empty · `2` usage · `3` no reviewer · `127` backend binary missing.
+- **Env:** `CODEX_REVIEW_MODEL`, `CODEX_REVIEW_EFFORT`, `REVIEW_CYBER`, `REVIEW_BACKEND`, `REVIEW_FALLBACK_CMD`.
+- **Exit:** `0` ok · `1` missing/empty · `2` usage · `3` no reviewer · `4` two reviews already · `127` backend binary missing.
+
+## `decision-dashboard.sh <command>`
+
+Fetch the pinned decision dashboard and run it against this repository. Full detail in
+[decision dashboard](./decision-dashboard.md).
+
+- **Commands:** `fetch`, `path`, or the tool's own `init`, `serve`, `check`, `rfi-add`.
+- **Env:** `DECISION_DASHBOARD_SOURCE`, `DECISION_DASHBOARD_HOME`.
+- **Exit:** the tool's own · `2` usage or bad lock · `3` unavailable · `127` no git or Python 3.10+.
 
 ## `check-changelog.sh [base-ref]`
 

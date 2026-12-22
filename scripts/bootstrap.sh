@@ -22,4 +22,11 @@ else
   echo ">> no recognized manifest; nothing to install (edit scripts/bootstrap.sh)"
 fi
 
+# Fetch the pinned decision dashboard. Optional at this point: a host that cannot
+# reach its source still gets a working checkout. This never starts a server.
+if [[ -x scripts/decision-dashboard.sh ]]; then
+  scripts/decision-dashboard.sh fetch ||
+    echo "warning: decision dashboard not available; see docs/guide/decision-dashboard.md" >&2
+fi
+
 echo ">> bootstrap: done"

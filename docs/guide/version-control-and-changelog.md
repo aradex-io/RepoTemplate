@@ -18,7 +18,8 @@ rationale and the full commit-type table, see [`VERSIONING.md`](../../VERSIONING
   | `claude/<task>` | a session-assigned agent branch |
 
 - Create the branch **before** the first edit. Land changes on `main` via PR with
-  green CI. Push with `git push -u origin <branch>`; never force-push a shared
+  green CI, then delete the branch and its worktree before starting the next item.
+  `origin/main` is the truth; nothing is left stacked. Push with `git push -u origin <branch>`; never force-push a shared
   branch.
 
 ## Conventional Commits
@@ -34,7 +35,7 @@ footer                      # optional: BREAKING CHANGE:, changelog: none, Refs:
 - Allowed types: `feat fix docs style refactor perf test build ci chore revert`.
 - Breaking change: `type(scope)!: …` **and** a `BREAKING CHANGE:` footer → MAJOR.
 - **Atomic**: one logical change per commit; don't mix a refactor with a feature.
-- **Green**: don't commit code that fails build/lint/tests (unless an explicitly
+- **Green**: don't commit code that fails the build, lint or quick tests (unless an explicitly
   marked `wip:` checkpoint that is never pushed to a shared branch).
 - **Authorship**: every commit and PR is attributed to the maintainer —
   `d0sf3t <github@aradex.io>` (set `user.name`/`user.email` to match). Never add a

@@ -17,12 +17,17 @@
 #                  itself. We never fabricate a review.
 #
 # Env:
-#   CODEX_REVIEW_MODEL   model for codex exec       (default: gpt-5.3-codex)
+#   CODEX_REVIEW_MODEL   model for codex exec       (default: gpt-6.1-sol)
+#   CODEX_REVIEW_EFFORT  reasoning effort           (default: xhigh)
+#   REVIEW_CYBER=1       security work: Sol 6 with Daybreak enabled
 #   REVIEW_BACKEND       force a backend            (default: auto)
 #   REVIEW_FALLBACK_CMD  fallback reviewer command  (default: advisor)
 #
+# A plan gets at most two reviews. A third run is refused (exit 4): record what is
+# still open in docs/planning-deficiencies.md instead. Failed runs do not count.
+#
 # Usage:
-#   scripts/codex-review.sh docs/plans/2026-06-07-my-feature.md
+#   scripts/codex-review.sh docs/plans/v1.2.0-my-feature.md
 #
 set -euo pipefail
 
@@ -33,7 +38,23 @@ if [[ -z "${PLAN_FILE}" ]]; then
 fi
 [[ -f "${PLAN_FILE}" ]] || { echo "error: plan file not found: ${PLAN_FILE}" >&2; exit 1; }
 
-CODEX_MODEL="${CODEX_REVIEW_MODEL:-gpt-5.3-codex}"
+MAX_ROUNDS=2
+# "Codex Review" is the heading older plans used.
+ROUNDS="$(grep -cE '^## Appendix: (Plan|Codex) Review' "${PLAN_FILE}" || true)"
+if (( ROUNDS >= MAX_ROUNDS )); then
+  echo "error: ${PLAN_FILE} already has ${ROUNDS} reviews; the limit is ${MAX_ROUNDS}." >&2
+  echo "  Record open findings in docs/planning-deficiencies.md and continue (CLAUDE.md §4)." >&2
+  exit 4
+fi
+
+CODEX_EFFORT="${CODEX_REVIEW_EFFORT:-xhigh}"
+CODEX_CYBER=()
+if [[ "${REVIEW_CYBER:-0}" == 1 ]]; then
+  CODEX_MODEL="${CODEX_REVIEW_MODEL:-gpt-6-sol}"
+  CODEX_CYBER=(--cyber-access-program daybreak_blue)
+else
+  CODEX_MODEL="${CODEX_REVIEW_MODEL:-gpt-6.1-sol}"
+fi
 REVIEW_BACKEND="${REVIEW_BACKEND:-auto}"
 REVIEW_FALLBACK_CMD="${REVIEW_FALLBACK_CMD:-advisor}"
 
@@ -46,8 +67,12 @@ the implementation plan below. Find problems before any code is written.
 
 Review for: correctness, completeness, hidden complexity, security, data/privacy
 risk, failure modes, testability, rollout/rollback safety, and adherence to the
-repository's CLAUDE.md rules (strict version control, mandatory changelog,
-surgical/simple changes).
+repository's CLAUDE.md rules (version control, changelog, surgical changes, light
+testing until the end of a run).
+
+If the plan already contains a review appendix, this is the second and last round:
+check whether its findings were resolved, and raise a new one only if it is serious.
+Prefer the simplest fix. Do not ask for machinery the change does not need.
 
 Output ONLY GitHub-flavored Markdown to be pasted verbatim as an appendix. Do
 not edit any files. Use exactly this structure:
@@ -91,11 +116,13 @@ case "${BACKEND}" in
     echo ">> reviewing ${PLAN_FILE} via codex exec (read-only)..." >&2
     codex exec \
       --model "${CODEX_MODEL}" \
+      -c model_reasoning_effort="${CODEX_EFFORT}" \
+      ${CODEX_CYBER[@]+"${CODEX_CYBER[@]}"} \
       --sandbox read-only \
       --skip-git-repo-check \
       --output-last-message "${TMP_REVIEW}" \
-      "${PROMPT}" >&2
-    LABEL="codex exec (model: ${CODEX_MODEL})"
+      "${PROMPT}" </dev/null >&2
+    LABEL="codex exec (model: ${CODEX_MODEL}${CODEX_CYBER[*]:+, Daybreak})"
     ;;
   advisor)
     command -v "${REVIEW_FALLBACK_CMD}" >/dev/null 2>&1 || { echo "error: fallback reviewer '${REVIEW_FALLBACK_CMD}' not found." >&2; exit 127; }
@@ -130,4 +157,4 @@ STAMP="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 } >> "${PLAN_FILE}"
 
 echo ">> appended review (${LABEL}) to ${PLAN_FILE}" >&2
-echo ">> read the appendix, resolve blockers, then implement (CLAUDE.md §4)." >&2
+echo ">> review $((ROUNDS + 1)) of ${MAX_ROUNDS}. Read it, resolve findings, then implement (CLAUDE.md §4)." >&2

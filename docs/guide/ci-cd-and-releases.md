@@ -11,7 +11,7 @@ Concurrency-guarded (superseded runs on the same ref are cancelled). Permissions
 | Job | Runs | Fails when |
 |-----|------|-----------|
 | **Lint** | `./scripts/bootstrap.sh` then `./scripts/lint.sh` | the linter reports problems |
-| **Test** | `./scripts/bootstrap.sh` then `./scripts/test.sh` | a test fails |
+| **Test** | `./scripts/bootstrap.sh` then `./scripts/test.sh quick`; `full` when started by hand (**Actions → CI → Run workflow**) | a test fails |
 | **Conventional Commits** *(PR only)* | validates each commit subject in the PR range against the Conventional Commits regex | any subject doesn't match |
 
 > The job **names** (`Lint`, `Test`, `Conventional Commits`) are the status-check
