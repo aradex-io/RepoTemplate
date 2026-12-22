@@ -16,10 +16,12 @@ Steps:
      and appends the result as a `## Appendix: Plan Review` section.
    - If Codex is missing it falls back to a reviewer CLI
      (`REVIEW_FALLBACK_CMD`, e.g. `advisor`).
-3. Read the appended appendix and summarize the verdict and any **Blocker** /
-   **Major** issues for the caller. Say which round this was.
-4. Exit 4 means both rounds are used. Do not work around it: list the findings that
-   are still open so the caller can record them in `docs/planning-deficiencies.md`.
+3. Read the appended appendix and summarize the verdict and any **Critical** /
+   **High** issues for the caller. Say which round this was.
+4. Exit 4 means the rounds are used up. List the findings that are still open, by
+   severity. The caller records medium and lower ones in `docs/planning-deficiencies.md`.
+   Set `REVIEW_WIDEN=1` only when the caller asks for the widened round, which needs
+   critical or high issues in both earlier rounds.
 
 Fallback when the script reports **no review CLI is installed** (exit 3): hand off
 to the **`plan-reviewer`** agent, which performs the review and appends the same

@@ -34,14 +34,15 @@ Leave out if nothing in the approach depends on what you find.
 - `path/to/file` — what changes and why.
 
 ## 5. Test strategy
-- **During the run:** the quick, targeted tests that must pass before merging.
+- **During the run:** highly targeted, narrow unit tests that must pass before merging.
 - **At the end of the run:** what the full suite must cover. Nothing over 5 minutes
   runs before then.
 
 New tests go in `tests/`.
 
 ## 6. Risks & mitigations
-Failure modes, security/privacy/data concerns, and how each is mitigated.
+Failure modes and data concerns, and how each is mitigated. Security as far as
+`docs/THREAT-MODEL.md` calls for it.
 
 ## 7. Rollout & rollback
 How it ships and how to back it out safely.
@@ -58,6 +59,6 @@ After writing this plan, run:
     scripts/codex-review.sh docs/plans/<this-file>.md
 It will append a "## Appendix: Plan Review" section below via `codex exec`
 (read-only), or a fallback reviewer / the plan-reviewer agent if Codex is not
-installed. Two rounds at most. Resolve the findings, or record what is left in
+installed. Two rounds normally. Resolve the findings, or record medium and lower ones in
 docs/planning-deficiencies.md, before implementing (CLAUDE.md §4).
 -->

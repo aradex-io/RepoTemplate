@@ -41,6 +41,14 @@ tier.
 | [`/codex-review <plan>`](../../.claude/commands/codex-review.md) | Run `scripts/codex-review.sh` on a plan and summarize the appendix. |
 | [`/release [bump]`](../../.claude/commands/release.md) | Roll `Unreleased` into a versioned section and prep the release commit/tag. |
 
+## Project skill: `template-sync`
+
+[`.agents/skills/template-sync/SKILL.md`](../../.agents/skills/template-sync/SKILL.md) tells an
+agent how to bring template updates into a project by merging, not overwriting. Codex reads it
+from `.agents/skills/`; Claude Code reads the same file through a symlink in `.claude/skills/`.
+Ask for it with "sync the template". The "Template sync" row of the bindings table records the
+last template commit merged.
+
 ## Typical flow
 
 ```
@@ -49,7 +57,7 @@ tier.
 /codex-review docs/plans/v1.3.0-rate-limiting.md
   → codex-reviewer runs the script → "## Appendix: Plan Review" appended
   → (no Codex installed? → plan-reviewer appends it instead)
-resolve findings (two rounds at most), then implement on a feat/ branch
+resolve findings (two rounds normally), then implement on a feat/ branch
   → implementer: code + quick tests + CHANGELOG, Conventional commits
 PR → merge → delete the branch → next item
 after the last item: scripts/test.sh full, audit docs/planning-deficiencies.md

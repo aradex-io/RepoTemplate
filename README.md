@@ -66,6 +66,9 @@ chmod +x scripts/*.sh        # only needed after a raw zip download
 ./scripts/decision-dashboard.sh init . --name <project> --port <free port>
 ```
 
+Fill in [`docs/THREAT-MODEL.md`](./docs/THREAT-MODEL.md): it decides how much security work the
+project gets. Later, ask an agent to "sync the template" to bring in template updates.
+
 Read **`CLAUDE.md`** first — it's the contract every contributor follows.
 
 ## 🔁 Workflow
@@ -88,8 +91,8 @@ flowchart LR
 
 1. **Plan** medium or larger work → `docs/plans/vX.Y.Z-<slug>.md` (`/plan`).
 2. **Review** it → `scripts/codex-review.sh <plan>` appends `## Appendix: Plan
-   Review` to the plan. Two rounds at most; what is left goes to
-   `docs/planning-deficiencies.md`.
+   Review` to the plan. Two rounds normally. Medium and lower issues left
+   go to `docs/planning-deficiencies.md`; high or critical ones get one wider round, then the owner.
 3. **Implement** surgically on a branch; run quick tests; update `CHANGELOG.md`.
 4. **Commit** with Conventional Commits — CI lints commits and the changelog.
 5. **Merge** to protected `main` via PR with green CI, delete the branch, start the

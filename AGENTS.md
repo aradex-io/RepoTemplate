@@ -22,13 +22,19 @@ agent, and this file only summarizes it.
   straightforward work: Sonnet 5.6 or Terra 6.1/6.2.
 - **Use both providers.** The family that did not write the work reviews it.
 - **One item at a time:** execute, commit, PR, merge, delete the branch.
-- **Test lightly during a run.** Anything over 5 minutes runs once, after the last
-  item. Testing stays under about 10% of development time.
+- **Defer testing to the end of a run.** In between, only highly targeted, narrow unit
+  tests. General unit testing, long suites and gates run once, after the last item.
+  Testing stays under about 10% of development time.
 - **Name plans and roadmaps by version**, not date. Every item has a version.
-- **Medium or larger work needs a reviewed plan.** Two rounds at most; the rest goes
-  to `docs/planning-deficiencies.md`, audited at the end of the run.
+- **Medium or larger work needs a reviewed plan.** Keep reviews tight. After two
+  rounds, medium and lower issues go to `docs/planning-deficiencies.md`, audited at the
+  end of the run. High or critical issues in both rounds: widen to the full mechanism
+  for one more round, then bring it to the owner.
+- **Match security effort to the threat posture** in `docs/THREAT-MODEL.md`. Never
+  over-engineer it for internal or in-development work.
 - **Keep docs, the knowledge graph and the decision dashboard current.** Owner
   questions go to the dashboard, not into chat.
+- **Template updates** come in through the `template-sync` skill in `.agents/skills/`.
 
 ## Version control
 

@@ -6,11 +6,12 @@ same releases. Update both in the PR that changes an item's state.
 Every item has a version: **patch** for fixes, **minor** for backward-compatible features, **major** for
 breaking changes. Work with no version yet goes under "Unassigned" until the next inventory.
 
-**Last inventory:** 2026-12-21
+**Last inventory:** 2026-12-22
 
 | Version | Item | Plan | State |
 |---------|------|------|-------|
 | v0.2.0 | Delivery standard and decision-dashboard dependency | [plan](./plans/v0.2.0-delivery-standard.md) | Built, not released |
+| v0.3.0 | Review escalation, threat model and `template-sync` skill | [plan](./plans/v0.3.0-review-escalation-threat-model-sync.md) | Built, not released |
 
 States: Planned, In progress, Built (merged, not released), Released, Dropped.
 

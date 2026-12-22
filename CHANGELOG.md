@@ -15,6 +15,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   so real commits are validated but the auto-generated `Merge …` commit is skipped.
 
 ### Added
+- **`template-sync` skill** for Codex (`.agents/skills/`) and Claude (`.claude/skills/`):
+  how a project brings in template updates without losing its own instructions.
+- **`docs/THREAT-MODEL.md`:** each project states its security posture, and security
+  effort follows it.
+- `codex-review.sh`: `REVIEW_WIDEN=1` runs one third round on the full mechanism.
 - **Decision dashboard dependency:** `scripts/decision-dashboard.sh` fetches the tool at
   the exact commit in `scripts/decision-dashboard.lock` and runs it for this repository.
   `bootstrap.sh` fetches it and only warns if the source is unreachable.
@@ -38,6 +43,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and a generated sidebar — `docs/` stays the single source of truth.
 
 ### Changed
+- **Delivery standard v2:** reviews stay tightly scoped. After two rounds, medium and
+  lower issues are deferred; high or critical issues in both rounds get one wider round,
+  then go to the owner. General unit testing waits until the end of a run.
+- `codex-review.sh` reports Critical, High, Medium and Low instead of Blocker, Major and Minor.
 - **Delivery standard** (`CLAUDE.md` §4): the main session orchestrates and dispatches
   by tier across Claude and Codex; every item is merged through a PR and its branch
   deleted before the next starts; anything over 5 minutes runs once, at the end of a run;

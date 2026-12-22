@@ -31,11 +31,14 @@ scripts/codex-review.sh docs/plans/v1.2.0-my-feature.md
 ```
 
 It prints progress to **stderr** and appends the review to the plan file. Read the
-appendix, revise the plan, and re-run if it changed materially. **A plan gets two reviews
-at most**; the script refuses a third (exit `4`). Record what is still open in
-[`planning-deficiencies.md`](../planning-deficiencies.md), then implement. If an open
-finding could cause data loss, a security exposure or an irreversible action, leave that
-part unbuilt and ask the owner.
+appendix, revise the plan, and re-run if it changed materially. **Two reviews are the
+normal limit**; the script then refuses (exit `4`). What is still open decides the next step:
+
+- **Medium or lower only:** record it in
+  [`planning-deficiencies.md`](../planning-deficiencies.md), then implement.
+- **Critical or high in both rounds:** fix the cause across the full mechanism, then run one
+  widened round with `REVIEW_WIDEN=1`. A fourth is always refused.
+- **Critical or high again after that:** leave that part unbuilt and bring it to the owner.
 
 For security work, `REVIEW_CYBER=1` uses Sol 6 with Daybreak enabled.
 
@@ -98,6 +101,7 @@ This is the integration seam for any read-only LLM-review CLI you already use.
 | `CODEX_REVIEW_MODEL` | `gpt-6.1-sol` | Model passed to `codex exec --model`. |
 | `CODEX_REVIEW_EFFORT` | `xhigh` | Reasoning effort. |
 | `REVIEW_CYBER` | `0` | `1` uses `gpt-6-sol --cyber-access-program daybreak_blue`. |
+| `REVIEW_WIDEN` | `0` | `1` runs the third and last round, on the full mechanism. Refused before round 2. |
 | `REVIEW_BACKEND` | `auto` | `auto` \| `codex` \| `advisor` \| `none` (or a custom command name). |
 | `REVIEW_FALLBACK_CMD` | `advisor` | The fallback reviewer command (stdin→stdout). |
 
@@ -109,7 +113,7 @@ This is the integration seam for any read-only LLM-review CLI you already use.
 | `1` | Plan file missing, or the reviewer returned an empty review (plan left unchanged). |
 | `2` | Bad usage (no plan argument, or unknown `REVIEW_BACKEND`). |
 | `3` | No review CLI available — run the `plan-reviewer` agent (plan left unchanged). |
-| `4` | The plan already has two reviews (plan left unchanged). |
+| `4` | No rounds left: two reviews without `REVIEW_WIDEN=1`, or three (plan left unchanged). |
 | `127` | The selected backend's binary was not found. |
 
 The plan file is only modified on exit `0`; failures never leave a partial appendix.
@@ -129,7 +133,7 @@ Appended verbatim to the end of the plan:
 Approve / Approve with changes / Request changes — one sentence why.
 
 ### Strengths
-### Issues            (numbered, Blocker > Major > Minor: problem, why, fix)
+### Issues            (numbered, Critical > High > Medium > Low: problem, why, fix)
 ### Test coverage gaps
 ### Open questions
 ```
@@ -139,10 +143,11 @@ appendix together (`docs(plan): ...`).
 
 ## The review rubric
 
-The reviewer is prompted as a principal engineer doing a skeptical design review,
-checking: correctness, completeness, hidden complexity, security, data/privacy
-risk, failure modes, testability, rollout/rollback safety, and adherence to
-CLAUDE.md. Output is constrained to the appendix structure above.
+The reviewer is prompted as a principal engineer and told to stay inside a stated scope:
+the plan and the code it touches in round 1, the fixes in round 2, the full mechanism in
+the widened round. It checks correctness, completeness, hidden complexity, failure modes,
+data risk, testability, rollback and adherence to CLAUDE.md, and judges security only
+against [`THREAT-MODEL.md`](../THREAT-MODEL.md). Output is constrained to the appendix structure above.
 
 ## The agents
 

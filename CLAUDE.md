@@ -82,7 +82,7 @@ This repo follows [Keep a Changelog](https://keepachangelog.com) +
 
 ## 4. Delivery standard (mandatory)
 
-<!-- delivery-standard:begin (v1, shared text: change it in RepoTemplate first, then copy) -->
+<!-- delivery-standard:begin (v2, shared text: change it in RepoTemplate first, then copy) -->
 These are the owner's standing rules. Where another rule in this repository about models, git, plans or
 testing disagrees, these win, unless the bindings table names it as an owner-approved exception.
 
@@ -126,13 +126,15 @@ Execute, commit, open a PR, merge it, delete the branch and its worktree. Then s
   remove your own completed ones. At 20, do not add another: report the list to the owner.
 - Clean up only what this session created. Look before deleting, and leave other sessions' work alone.
 
-### Test lightly until the end of the run
+### Defer testing to the end of the run
 
 A **run** is everything the owner asked for in one go: steps a to f of a plan, or versions 2.1 to 2.9.
 
-- **During the run**, use targeted, quick tests of what changed. They must pass before a merge.
-- **Any suite or gate that takes more than 5 minutes runs once, after the last item is complete**: after
-  step f, or after 2.9. Not per push, per plan or per version.
+- **During the run**, use only highly targeted, narrow unit tests of the behavior that just changed. They
+  must pass before a merge.
+- **Everything broader waits until the last item is complete**: after step f, or after 2.9. That covers
+  general unit testing, large or long suites, and release gates. Anything over 5 minutes always counts as
+  long. Do not run it per push, per plan or per version.
 - Testing and gates stay under about 10% of active development time. If they go over, cut or narrow them.
 - **To finish the run**, the orchestrator runs the full suite and release gates on the merged `main`,
   fixes failures as new items, and repeats until they pass. The run is not done before that.
@@ -149,11 +151,37 @@ A **run** is everything the owner asked for in one go: steps a to f of a plan, o
 ### Plan and review
 
 - Work of medium complexity or higher needs a written plan before code. Small, local fixes do not.
-- The other model family reviews the plan. **Two rounds of review and fix at most.**
-- After round 2, record every open finding in the living planning-deficiencies document with its severity,
-  target version and disposition, then go ahead. The one exception: if a finding could cause data loss, a
-  security exposure or an irreversible action, leave that part unbuilt and ask the owner.
+- The other model family reviews the plan.
+- **Keep every review tight and efficient**, for plans and code alike. Name what is in scope, ask only for
+  problems that matter there, and prefer the simplest fix. A second round checks the fixes; it does not
+  start over.
+- **Two rounds of review and fix are the normal limit.** What happens next depends on what is still open:
+
+| Open after round 2 | Do this |
+|--------------------|---------|
+| Nothing, or only medium or lower issues | Record each one in the living planning-deficiencies document with its severity, target version and disposition, then go ahead |
+| High or critical issues in both rounds | The scope was too narrow. Widen it to the full mechanism, fix the cause, and run **one** more round |
+| High or critical issues again, after the widened round | Stop reviewing. Leave that part unbuilt, bring it to the owner for manual review, and continue with work it does not affect |
+
+- High or critical means it would break the goal, lose data, do something irreversible, or cause a security
+  exposure that is real for this project's threat posture.
+- If only round 2 found a high or critical issue, fix it and check that fix directly, without another
+  review round. If it does not hold, treat it as the second row.
+- Where an owner-approved exception sets a smaller limit, the same table applies once that limit is used up.
 - **Audit planning-deficiencies at the end of the run**: fix, schedule or close every entry.
+
+### Match security effort to the threat posture
+
+Each project states its posture in its threat model (see the bindings). Plans and reviews follow it.
+
+- **A. Development:** weight the work heavily toward functionality, efficiency and effectiveness.
+- **B. Internal networks and trusted environments only:** never over-engineer security. It must not hamper
+  or slow the work.
+- **C. Public-facing**, such as app store apps and public websites: consider the proper risks and the
+  security they call for in context.
+
+Do not build controls for a public application into a tool that never leaves a trusted network. A finding
+that depends on an attacker the threat model rules out is not a finding.
 
 ### Keep documentation and the dashboard current
 
@@ -164,6 +192,8 @@ A **run** is everything the owner asked for in one go: steps a to f of a plan, o
 - The **decision dashboard** holds questions for the owner, the version roadmap, and graphs of the
   project's core logic and mechanisms for review. Post a question there instead of guessing, continue with
   work it does not affect, and read the answers before starting anything that depends on them.
+- These rules come from RepoTemplate. The project's `template-sync` skill brings in updates without
+  overwriting project-specific instructions.
 <!-- delivery-standard:end -->
 
 ### Bindings for this repository
@@ -172,12 +202,14 @@ A **run** is everything the owner asked for in one go: steps a to f of a plan, o
 |------|------|
 | Roadmap | `docs/ROADMAP.md` (authoritative); the dashboard shows the same releases |
 | Plans | `docs/plans/vX.Y.Z-<slug>.md`, from `docs/plans/TEMPLATE.md` |
-| Plan review | `scripts/codex-review.sh <plan>`; add `REVIEW_CYBER=1` for security work. It appends `## Appendix: Plan Review` and refuses a third round |
+| Plan review | `scripts/codex-review.sh <plan>`; add `REVIEW_CYBER=1` for security work. It appends `## Appendix: Plan Review` and refuses a third round unless `REVIEW_WIDEN=1` asks for the widened one |
 | Planning deficiencies | `docs/planning-deficiencies.md` |
 | Quick tests / full suite | `scripts/test.sh` / `scripts/test.sh full` |
+| Threat model | `docs/THREAT-MODEL.md`: fill it in when the project starts |
 | Dashboard | `scripts/decision-dashboard.sh`, pinned by `scripts/decision-dashboard.lock` |
 | Knowledge graph | `graphify-out/` (git-ignored, rebuilt locally) |
 | Model IDs and launch commands | `docs/guide/model-dispatch.md` |
+| Template sync | This is the template. In a project made from it, put the template commit it was last synced with here |
 | Owner-approved exceptions | none |
 
 **How plan reviews are produced.** Always one-shot and read-only: `codex exec`, never an
@@ -195,7 +227,9 @@ fabricate a review. If Codex wrote the plan, `plan-reviewer` reviews it.
 | `docs/`          | Human docs: architecture, ADRs, plans.                         |
 | `docs/ROADMAP.md` | All planned and underway work, by version.                    |
 | `docs/plans/`    | Implementation plans + their review appendices.                |
-| `docs/planning-deficiencies.md` | Findings left open after two review rounds.     |
+| `docs/planning-deficiencies.md` | Medium and lower findings deferred after review. |
+| `docs/THREAT-MODEL.md` | Security posture: how much security work, and which. |
+| `.agents/skills/` | Project skills for Codex and Claude (linked from `.claude/skills/`). |
 | `docs/adr/`      | Architecture Decision Records (one decision per file).         |
 | `scripts/`       | Dev/CI automation. Executable, POSIX-friendly.                 |
 | `offline/`       | **Git-ignored.** Local scratch, experiments, large/private data. Never relied on by code or CI. |
