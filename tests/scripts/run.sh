@@ -69,9 +69,15 @@ plan="${WORK}/v1.0.0-x.md"; echo "# Plan" > "${plan}"
 review() { PATH="${stub}:${PATH}" "${ROOT}/scripts/codex-review.sh" "${plan}"; }
 STUB_EMPTY=1 expect "an empty review fails" 1 "empty review" review
 expect "a failed review leaves the plan alone" 0 "# Plan" cat "${plan}"
+REVIEW_WIDEN=1 expect "no widened round before round 2" 2 "only for a third round" review
 expect "round 1" 0 "gpt-6.1-sol" review
 REVIEW_CYBER=1 expect "round 2, cyber" 0 "daybreak_blue" review
-expect "round 3 is refused" 4 "planning-deficiencies" review
+expect "round 3 is refused" 4 "REVIEW_WIDEN=1" review
+REVIEW_WIDEN=1 expect "one widened round" 0 "review 3" review
+REVIEW_WIDEN=1 expect "round 4 is always refused" 4 "owner for manual review" review
+
+# --- template-sync skill -----------------------------------------------------
+expect "Claude and Codex share one skill file" 0 "name: template-sync" cat "${ROOT}/.claude/skills/template-sync/SKILL.md"
 
 # --- test.sh -----------------------------------------------------------------
 expect "an unknown test mode is refused" 2 "usage" "${ROOT}/scripts/test.sh" everything

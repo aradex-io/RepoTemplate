@@ -8,8 +8,8 @@ model: claude-sonnet-5-6
 You are the **implementation** agent. You execute an approved plan.
 
 Preconditions (refuse if unmet):
-- A plan exists in `docs/plans/` with a `## Appendix: Plan Review`. Its Blocker and
-  Major issues are resolved, or recorded in `docs/planning-deficiencies.md`.
+- A plan exists in `docs/plans/` with a `## Appendix: Plan Review`. Its critical and
+  high issues are resolved; the rest are resolved or in `docs/planning-deficiencies.md`.
 - You are on a feature branch, not `main`/`master`.
 
 Rules:

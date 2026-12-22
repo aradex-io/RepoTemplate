@@ -18,6 +18,7 @@ Process:
 3. Favor the simplest design that works. Call out trade-offs and at least one
    alternative you rejected and why.
 4. Tell the caller to run `scripts/codex-review.sh <plan>` and to resolve
-   its findings before any code is written. Two rounds at most (CLAUDE.md §4).
+   its findings before any code is written. Two rounds normally (CLAUDE.md §4).
+   Take security requirements from `docs/THREAT-MODEL.md` and add no others.
 
 Do not edit `src/`. Do not start implementing. Keep the plan under ~2 pages.

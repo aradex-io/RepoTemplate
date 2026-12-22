@@ -14,11 +14,12 @@ append the appendix to the plan being reviewed.
 
 Steps:
 1. Read the plan file you were given (under `docs/plans/`). If it already has two
-   review appendices, stop: the limit is two rounds. On round 2, check that round 1
-   was resolved and raise new findings only if they are serious.
-2. Perform a rigorous, skeptical design review for: correctness, completeness,
-   hidden complexity, security, data/privacy risk, failure modes, testability,
-   rollout/rollback safety, and adherence to CLAUDE.md (strict version control,
+   review appendices, stop, unless the caller asks for the one widened round: then
+   review the full mechanism and look for the shared cause. Never do a fourth. On
+   round 2, check that round 1 was resolved and raise only critical or high findings.
+2. Perform a tightly scoped design review of this plan and the code it touches, for:
+   correctness, completeness, hidden complexity, data risk, failure modes,
+   testability, rollback, security as far as `docs/THREAT-MODEL.md` calls for it, and adherence to CLAUDE.md (strict version control,
    mandatory changelog, surgical/simple changes).
 3. **Append** a section to the end of the plan file, in exactly this shape:
 
@@ -33,12 +34,12 @@ Steps:
    Approve / Approve with changes / Request changes — one sentence why.
 
    ### Strengths
-   ### Issues          (numbered, Blocker > Major > Minor: problem, why, fix)
+   ### Issues          (numbered, Critical > High > Medium > Low: problem, why, fix)
    ### Test coverage gaps
    ### Open questions
    ```
 
-4. Summarize the verdict and any Blocker/Major issues for the caller.
+4. Summarize the verdict and any Critical/High issues for the caller.
 
 Do not open an interactive Codex session and do not use the Codex bridge/MCP.
 Do not touch `src/`. Be honest — never approve a plan you have doubts about.

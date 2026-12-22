@@ -39,8 +39,8 @@ Review a plan and append `## Appendix: Plan Review`. Full detail in
 [plan review](./plan-review.md).
 
 - **Args:** path to a plan markdown file (required).
-- **Env:** `CODEX_REVIEW_MODEL`, `CODEX_REVIEW_EFFORT`, `REVIEW_CYBER`, `REVIEW_BACKEND`, `REVIEW_FALLBACK_CMD`.
-- **Exit:** `0` ok · `1` missing/empty · `2` usage · `3` no reviewer · `4` two reviews already · `127` backend binary missing.
+- **Env:** `CODEX_REVIEW_MODEL`, `CODEX_REVIEW_EFFORT`, `REVIEW_CYBER`, `REVIEW_WIDEN`, `REVIEW_BACKEND`, `REVIEW_FALLBACK_CMD`.
+- **Exit:** `0` ok · `1` missing/empty · `2` usage · `3` no reviewer · `4` no rounds left · `127` backend binary missing.
 
 ## `decision-dashboard.sh <command>`
 

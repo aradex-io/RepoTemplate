@@ -20,11 +20,14 @@
 #   CODEX_REVIEW_MODEL   model for codex exec       (default: gpt-6.1-sol)
 #   CODEX_REVIEW_EFFORT  reasoning effort           (default: xhigh)
 #   REVIEW_CYBER=1       security work: Sol 6 with Daybreak enabled
+#   REVIEW_WIDEN=1       third and last round, reviewing the full mechanism
 #   REVIEW_BACKEND       force a backend            (default: auto)
 #   REVIEW_FALLBACK_CMD  fallback reviewer command  (default: advisor)
 #
-# A plan gets at most two reviews. A third run is refused (exit 4): record what is
-# still open in docs/planning-deficiencies.md instead. Failed runs do not count.
+# A plan normally gets two reviews (CLAUDE.md §4). A third run is refused (exit 4)
+# unless REVIEW_WIDEN=1 asks for the one widened round, which is only for plans with
+# high or critical issues in both rounds. A fourth is always refused. Failed runs do
+# not count.
 #
 # Usage:
 #   scripts/codex-review.sh docs/plans/v1.2.0-my-feature.md
@@ -41,10 +44,21 @@ fi
 MAX_ROUNDS=2
 # "Codex Review" is the heading older plans used.
 ROUNDS="$(grep -cE '^## Appendix: (Plan|Codex) Review' "${PLAN_FILE}" || true)"
-if (( ROUNDS >= MAX_ROUNDS )); then
-  echo "error: ${PLAN_FILE} already has ${ROUNDS} reviews; the limit is ${MAX_ROUNDS}." >&2
-  echo "  Record open findings in docs/planning-deficiencies.md and continue (CLAUDE.md §4)." >&2
+WIDEN="${REVIEW_WIDEN:-0}"
+if (( ROUNDS > MAX_ROUNDS )); then
+  echo "error: ${PLAN_FILE} already had its widened round. No more reviews." >&2
+  echo "  High or critical issues still open: bring them to the owner for manual review." >&2
+  echo "  Medium or lower: record them in docs/planning-deficiencies.md (CLAUDE.md §4)." >&2
   exit 4
+elif (( ROUNDS == MAX_ROUNDS )) && [[ "${WIDEN}" != 1 ]]; then
+  echo "error: ${PLAN_FILE} already has ${ROUNDS} reviews; the limit is ${MAX_ROUNDS}." >&2
+  echo "  Medium or lower issues left: record them in docs/planning-deficiencies.md and continue." >&2
+  echo "  High or critical issues in both rounds: fix the cause across the full mechanism, then" >&2
+  echo "  run one more round with REVIEW_WIDEN=1 (CLAUDE.md §4)." >&2
+  exit 4
+elif (( ROUNDS < MAX_ROUNDS )) && [[ "${WIDEN}" == 1 ]]; then
+  echo "error: REVIEW_WIDEN=1 is only for a third round; ${PLAN_FILE} has ${ROUNDS} review(s)." >&2
+  exit 2
 fi
 
 CODEX_EFFORT="${CODEX_REVIEW_EFFORT:-xhigh}"
@@ -62,17 +76,18 @@ TMP_REVIEW="$(mktemp -t plan-review.XXXXXX)"
 trap 'rm -f "${TMP_REVIEW}"' EXIT
 
 read -r -d '' INSTRUCTIONS <<'EOF' || true
-You are a principal engineer performing a rigorous, skeptical design review of
-the implementation plan below. Find problems before any code is written.
+You are a principal engineer reviewing the implementation plan below. Find the
+problems that matter before any code is written.
 
-Review for: correctness, completeness, hidden complexity, security, data/privacy
-risk, failure modes, testability, rollout/rollback safety, and adherence to the
-repository's CLAUDE.md rules (version control, changelog, surgical changes, light
-testing until the end of a run).
+Review for: correctness, completeness, hidden complexity, failure modes, data risk,
+testability, rollback, and adherence to the repository's CLAUDE.md rules (version
+control, changelog, surgical changes, testing deferred to the end of a run). Judge
+security only against docs/THREAT-MODEL.md, if it exists: a finding that needs an
+attacker it rules out is not a finding.
 
-If the plan already contains a review appendix, this is the second and last round:
-check whether its findings were resolved, and raise a new one only if it is serious.
 Prefer the simplest fix. Do not ask for machinery the change does not need.
+
+SCOPE_TEXT
 
 Output ONLY GitHub-flavored Markdown to be pasted verbatim as an appendix. Do
 not edit any files. Use exactly this structure:
@@ -84,7 +99,7 @@ One of: Approve / Approve with changes / Request changes — plus one sentence w
 Bullets.
 
 ### Issues
-Numbered, by severity (Blocker > Major > Minor): problem, why it matters, fix.
+Numbered, by severity (Critical > High > Medium > Low): problem, why it matters, fix.
 
 ### Test coverage gaps
 Bullets.
@@ -95,7 +110,18 @@ Bullets.
 --- BEGIN PLAN ---
 EOF
 
-PROMPT="${INSTRUCTIONS}"$'\n'"$(cat "${PLAN_FILE}")"$'\n'"--- END PLAN ---"
+if (( ROUNDS == 0 )); then
+  SCOPE="Scope: this plan and the code it touches. Stay inside it."
+elif (( ROUNDS == 1 )); then
+  SCOPE="Scope: this is round 2. Check whether the findings in the appended review were
+resolved. Raise a new issue only if it is critical or high."
+else
+  SCOPE="Scope: this is the last round, and it is wide on purpose. Two narrow rounds both
+found critical or high issues. Review the full mechanism the plan changes, end to end,
+including the existing code around it, and look for the shared cause. If the design
+itself is wrong, say so and name the simplest design that works."
+fi
+PROMPT="${INSTRUCTIONS/SCOPE_TEXT/${SCOPE}}"$'\n'"$(cat "${PLAN_FILE}")"$'\n'"--- END PLAN ---"
 
 # Resolve which backend to use.
 resolve_backend() {
@@ -157,4 +183,4 @@ STAMP="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 } >> "${PLAN_FILE}"
 
 echo ">> appended review (${LABEL}) to ${PLAN_FILE}" >&2
-echo ">> review $((ROUNDS + 1)) of ${MAX_ROUNDS}. Read it, resolve findings, then implement (CLAUDE.md §4)." >&2
+echo ">> review $((ROUNDS + 1)) (normal limit ${MAX_ROUNDS}). Read it, then follow CLAUDE.md §4 for what is open." >&2

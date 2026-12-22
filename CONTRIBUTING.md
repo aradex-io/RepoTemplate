@@ -10,7 +10,7 @@ version for people.
    `docs/…`, `chore/…`.
 2. **Plan medium or larger work.** Write `docs/plans/vX.Y.Z-<slug>.md` and run
    `scripts/codex-review.sh <plan>` to attach a review before you build. Two rounds
-   at most; see `CLAUDE.md` §4.
+   normally; `CLAUDE.md` §4 says what happens to what is left.
 3. **Build surgically.** Smallest change that works; match existing style; no
    drive-by refactors.
 4. **Test.** `scripts/lint.sh` and the quick `scripts/test.sh` must pass. The full
