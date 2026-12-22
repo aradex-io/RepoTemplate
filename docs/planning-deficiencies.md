@@ -3,7 +3,7 @@
 Medium and lower findings still open after two review rounds. This is a living document: add an entry
 when the rounds are used up, and audit every entry at the end of the run.
 
-**Last audit:** none yet
+**Last audit:** 2026-12-22, no entries
 
 | Added | Plan | Finding | Severity | Target version | Disposition |
 |-------|------|---------|----------|----------------|-------------|
