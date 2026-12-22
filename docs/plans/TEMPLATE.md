@@ -1,6 +1,7 @@
 # Plan: <title>
 
-- **Date:** <YYYY-MM-DD>
+- **Target version:** <vX.Y.Z> (<patch | minor | major>)
+- **Written:** <YYYY-MM-DD>
 - **Author:** <name / agent>
 - **Status:** Draft <!-- Draft | Reviewed | Approved | Implemented -->
 - **Branch:** <feat/...>
@@ -19,12 +20,25 @@ The chosen design, step by step. Keep it simple and surgical.
 ### Alternatives considered
 At least one rejected option and why.
 
+### Decision tree
+Leave out if nothing in the approach depends on what you find.
+
+| Fork | Evidence | Then do | Stop or fall back when |
+|------|----------|---------|------------------------|
+
+### Dispatch
+| Task | Tier / model | Reviewer (other family) | Depends on |
+|------|--------------|-------------------------|------------|
+
 ## 4. Files touched
 - `path/to/file` — what changes and why.
 
 ## 5. Test strategy
-What tests prove this works (unit / integration / manual). New tests go in
-`tests/`.
+- **During the run:** the quick, targeted tests that must pass before merging.
+- **At the end of the run:** what the full suite must cover. Nothing over 5 minutes
+  runs before then.
+
+New tests go in `tests/`.
 
 ## 6. Risks & mitigations
 Failure modes, security/privacy/data concerns, and how each is mitigated.
@@ -36,12 +50,14 @@ How it ships and how to back it out safely.
 Explicitly not doing.
 
 ## 9. Open questions
-Anything needing a human decision before/while implementing.
+Anything needing a human decision. Post it to the decision dashboard too.
 
 <!--
+Name this file for its version: docs/plans/vX.Y.Z-<slug>.md.
 After writing this plan, run:
     scripts/codex-review.sh docs/plans/<this-file>.md
 It will append a "## Appendix: Plan Review" section below via `codex exec`
 (read-only), or a fallback reviewer / the plan-reviewer agent if Codex is not
-installed. Resolve Blocker/Major issues before implementing (CLAUDE.md §4).
+installed. Two rounds at most. Resolve the findings, or record what is left in
+docs/planning-deficiencies.md, before implementing (CLAUDE.md §4).
 -->

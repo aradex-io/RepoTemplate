@@ -27,14 +27,16 @@ Drop your code into `src/` — the structure and the rules are the product.
 
 ## ⚙️ Core requirements
 
-Most of the template runs with nothing installed. The one external dependency is
-the **plan-review step**, which prefers the OpenAI **Codex CLI**.
+Most of the template runs with nothing installed. There are two external
+dependencies: the **plan-review step**, which prefers the OpenAI **Codex CLI**, and
+the **decision dashboard**, which is pinned to an exact commit.
 
 | Need | Why | How |
 |------|-----|-----|
 | **Codex CLI** | Runs `codex exec` to review plans | `npm install -g @openai/codex` |
 | **Codex auth** | Codex must authenticate | `codex login` **or** export `OPENAI_API_KEY` |
-| `CODEX_REVIEW_MODEL` *(optional)* | Pick the review model | default `gpt-5.3-codex` |
+| `CODEX_REVIEW_MODEL` *(optional)* | Pick the review model | default `gpt-6.1-sol` |
+| Decision dashboard | Owner questions, roadmap, graphs | fetched by `bootstrap.sh`; needs Python 3.10+ ([setup](./docs/guide/decision-dashboard.md)) |
 | `git` + Bash | Everything else | already on your machine |
 
 ```bash
@@ -58,7 +60,10 @@ chmod +x scripts/*.sh        # only needed after a raw zip download
 
 ./scripts/bootstrap.sh       # install deps   (wire the stub to your stack)
 ./scripts/lint.sh            # lint + format
-./scripts/test.sh            # tests
+./scripts/test.sh            # quick tests ("full" runs everything)
+
+# once per repository:
+./scripts/decision-dashboard.sh init . --name <project> --port <free port>
 ```
 
 Read **`CLAUDE.md`** first — it's the contract every contributor follows.
@@ -76,21 +81,27 @@ flowchart LR
     X --> B["implement on a branch"]
     B --> T["tests + CHANGELOG"]
     T --> C["Conventional commit"]
-    C --> M["PR → CI gates → main"]
+    C --> M["PR → merge → delete branch"]
+    M -->|next item| B
+    M -->|last item| F["full suite + deficiency audit"]
 ```
 
-1. **Plan** non-trivial work → a file in `docs/plans/` (`/plan`).
+1. **Plan** medium or larger work → `docs/plans/vX.Y.Z-<slug>.md` (`/plan`).
 2. **Review** it → `scripts/codex-review.sh <plan>` appends `## Appendix: Plan
-   Review` to the plan. Resolve blockers before coding.
-3. **Implement** surgically on a branch; write tests; update `CHANGELOG.md`.
+   Review` to the plan. Two rounds at most; what is left goes to
+   `docs/planning-deficiencies.md`.
+3. **Implement** surgically on a branch; run quick tests; update `CHANGELOG.md`.
 4. **Commit** with Conventional Commits — CI lints commits and the changelog.
-5. **Merge** to protected `main` via PR with green CI.
+5. **Merge** to protected `main` via PR with green CI, delete the branch, start the
+   next item. Run `scripts/test.sh full` once, after the last one.
 6. **Release** by tagging `vX.Y.Z`; notes come from the changelog.
 
 | Command | Does |
 |---------|------|
 | `scripts/codex-review.sh <plan>` | Review a plan → appendix (Codex or fallback) |
-| `scripts/test.sh` / `scripts/lint.sh` | Test / lint (wire to your stack) |
+| `scripts/test.sh` / `scripts/lint.sh` | Quick tests / lint (wire to your stack) |
+| `scripts/test.sh full` | Full suite, once at the end of a run |
+| `scripts/decision-dashboard.sh` | Fetch and run the pinned decision dashboard |
 | `scripts/check-changelog.sh` | Fail if source changed without a changelog entry |
 | `scripts/setup-branch-protection.sh` | Set `main` default + apply the ruleset |
 
@@ -103,8 +114,8 @@ flowchart LR
 ├── CHANGELOG.md            # Keep a Changelog
 ├── .claude/                # settings · agents · slash commands
 ├── .github/                # workflows · rulesets · issue/PR templates · CODEOWNERS
-├── docs/                   # the wiki: architecture · adr · plans · guide
-├── scripts/                # bootstrap · test · lint · codex-review · check-changelog · setup-branch-protection
+├── docs/                   # the wiki: architecture · adr · plans · guide · ROADMAP · planning-deficiencies
+├── scripts/                # bootstrap · test · lint · codex-review · decision-dashboard · check-changelog · setup-branch-protection
 ├── src/  tests/            # your code · your tests
 └── offline/                # git-ignored local scratch (only its README is tracked)
 ```
@@ -138,9 +149,12 @@ Full detail: **[docs/guide/branch-protection.md](./docs/guide/branch-protection.
 - [ ] `CHANGELOG.md` — replace the `OWNER/REPO` link reference.
 - [ ] `scripts/{bootstrap,test,lint}.sh` — wire to your stack (see note).
 - [ ] `docs/architecture/overview.md` — describe your real system.
+- [ ] `docs/ROADMAP.md` — replace the template's own entries.
+- [ ] Decision dashboard — run `init` with a project name and a free port.
+- [ ] `CLAUDE.md` §2 — the maintainer identity, if it is not yours.
 
-> ⚠️ **Script stubs.** `bootstrap.sh`, `test.sh`, and `lint.sh` ship as no-op
-> stubs that **exit 0**, so CI is green out of the box. Until you wire them up,
+> ⚠️ **Script stubs.** `bootstrap.sh`, `test.sh`, and `lint.sh` do nothing for
+> your own code yet and **exit 0**, so CI is green out of the box. Until you wire them up,
 > lint/test **check nothing** — replace the bodies before trusting CI.
 
 </details>

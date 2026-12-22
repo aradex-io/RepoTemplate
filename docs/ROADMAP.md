@@ -1,0 +1,26 @@
+# Roadmap
+
+All planned and underway work, by version. This file is authoritative; the decision dashboard shows the
+same releases. Update both in the PR that changes an item's state.
+
+Every item has a version: **patch** for fixes, **minor** for backward-compatible features, **major** for
+breaking changes. Work with no version yet goes under "Unassigned" until the next inventory.
+
+**Last inventory:** 2026-12-21
+
+| Version | Item | Plan | State |
+|---------|------|------|-------|
+| v0.2.0 | Delivery standard and decision-dashboard dependency | [plan](./plans/v0.2.0-delivery-standard.md) | Built, not released |
+
+States: Planned, In progress, Built (merged, not released), Released, Dropped.
+
+## Unassigned
+
+None.
+
+## Runs
+
+A run is a set of items delivered together. The full suite runs once, after the last one.
+
+| Run | Items | Full suite: commit and result | Deficiencies audited |
+|-----|-------|-------------------------------|----------------------|

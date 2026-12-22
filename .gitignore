@@ -48,5 +48,9 @@ venv/
 # Rust
 /target/
 
+# --- Fetched tools and generated graphs --------------------------------------
+.tools/
+graphify-out/
+
 # --- Claude Code local overrides --------------------------------------------
 .claude/settings.local.json

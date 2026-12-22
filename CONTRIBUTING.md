@@ -8,22 +8,24 @@ version for people.
 
 1. **Branch.** Never commit to `main`/`master`. Use `feat/…`, `fix/…`,
    `docs/…`, `chore/…`.
-2. **Plan non-trivial work.** Write a plan in `docs/plans/` and run
-   `scripts/codex-review.sh <plan>` to attach a Codex review appendix before you
-   build (see `CLAUDE.md` §4).
+2. **Plan medium or larger work.** Write `docs/plans/vX.Y.Z-<slug>.md` and run
+   `scripts/codex-review.sh <plan>` to attach a review before you build. Two rounds
+   at most; see `CLAUDE.md` §4.
 3. **Build surgically.** Smallest change that works; match existing style; no
    drive-by refactors.
-4. **Test.** `scripts/lint.sh` and `scripts/test.sh` must pass.
+4. **Test.** `scripts/lint.sh` and the quick `scripts/test.sh` must pass. The full
+   suite runs once, at the end of a run of items.
 5. **Changelog.** Add an entry under `## [Unreleased]` in `CHANGELOG.md` in the
    same commit (or use a `changelog: none` footer for internal-only changes).
 6. **Commit.** [Conventional Commits](./VERSIONING.md), atomic.
-7. **Push** to your branch. Open a PR only if a maintainer asks.
+7. **Open a PR, merge it, delete the branch.** Finish one item before starting the
+   next.
 
 ## Setup
 
 ```bash
 ./scripts/bootstrap.sh   # install deps
-./scripts/test.sh        # run tests
+./scripts/test.sh        # quick tests; add "full" for everything
 ./scripts/lint.sh        # lint + format check
 ```
 

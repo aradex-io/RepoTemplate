@@ -3,14 +3,16 @@
 ## What & why
 <!-- What does this change and why? Link the issue / plan. -->
 Closes #
-Plan: `docs/plans/...` <!-- required for non-trivial work -->
+Version: vX.Y.Z
+Plan: `docs/plans/vX.Y.Z-...` <!-- required for medium or larger work -->
 
 ## Checklist
 - [ ] Branch off `main`; Conventional Commit messages; atomic commits
-- [ ] `scripts/lint.sh` and `scripts/test.sh` pass locally
+- [ ] `scripts/lint.sh` and quick `scripts/test.sh` pass locally
 - [ ] `CHANGELOG.md` updated under `Unreleased` (or `changelog: none` label)
-- [ ] Non-trivial: plan in `docs/plans/` has a Codex review appendix, blockers resolved
-- [ ] Docs / ADRs updated if behavior or architecture changed
+- [ ] Medium or larger: plan has a review appendix; open findings are resolved or in `docs/planning-deficiencies.md`
+- [ ] README, help, docs, roadmap and dashboard updated where affected
+- [ ] Last item of a run: `scripts/test.sh full` result is recorded in `docs/ROADMAP.md`
 - [ ] No secrets; `offline/` not referenced by code or CI
 
 ## Notes for reviewers

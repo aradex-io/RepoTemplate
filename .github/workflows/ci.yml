@@ -4,6 +4,7 @@ on:
   push:
     branches: [main, master]
   pull_request:
+  # Run by hand for the full suite, once, after the last item of a run.
   workflow_dispatch:
 
 # Cancel superseded runs on the same ref to save CI minutes.
@@ -33,7 +34,7 @@ jobs:
       - name: Bootstrap
         run: ./scripts/bootstrap.sh
       - name: Test
-        run: ./scripts/test.sh
+        run: ./scripts/test.sh ${{ github.event_name == 'workflow_dispatch' && 'full' || 'quick' }}
 
   commit-lint:
     name: Conventional Commits

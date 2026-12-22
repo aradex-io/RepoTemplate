@@ -8,11 +8,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- `codex-review.sh` works again with a ChatGPT login: the old default model was refused,
+  and open stdin could hang the run.
 - `commit-lint` CI job no longer fails on the synthetic merge commit GitHub
   creates for `pull_request` events — it now lints with `git rev-list --no-merges`,
   so real commits are validated but the auto-generated `Merge …` commit is skipped.
 
 ### Added
+- **Decision dashboard dependency:** `scripts/decision-dashboard.sh` fetches the tool at
+  the exact commit in `scripts/decision-dashboard.lock` and runs it for this repository.
+  `bootstrap.sh` fetches it and only warns if the source is unreachable.
+- `docs/ROADMAP.md` (all work, by version) and `docs/planning-deficiencies.md` (findings
+  left open after two reviews), plus guides for model dispatch and the dashboard.
+- `tests/scripts/run.sh`: checks for the template's own scripts, run by `test.sh`.
+- `codex-review.sh`: `REVIEW_CYBER=1` for security work, `CODEX_REVIEW_EFFORT`, and a
+  limit of two reviews per plan (exit 4).
 - Memory rule (`CLAUDE.md` §8, `AGENTS.md`): durable agent memory lives in the
   claude-mem database. Agents query it on demand through its MCP tools
   (`search` → `timeline` → `get_observations`), save deliberate items through the
@@ -28,15 +38,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and a generated sidebar — `docs/` stays the single source of truth.
 
 ### Changed
+- **Delivery standard** (`CLAUDE.md` §4): the main session orchestrates and dispatches
+  by tier across Claude and Codex; every item is merged through a PR and its branch
+  deleted before the next starts; anything over 5 minutes runs once, at the end of a run;
+  plans and roadmaps are named by version. This replaces opt-in PRs, date-named plans and
+  the older model ladder. The text sits between markers so other repos can carry it.
+- `test.sh` runs quick tests by default and everything with `full`. CI runs quick on
+  pushes and PRs, and full when started by hand.
+- Agents name full model IDs, because the short aliases can point to an older version.
+- The SessionStart hook shows bootstrap warnings instead of hiding them.
 - Streamlined the README — removed repetition and moved deep detail into the wiki.
-- Mandate **complexity-based model triage** (`CLAUDE.md` §1.6 + Definition of
-  done, `AGENTS.md`, and the agents guide): **Fable 5** only for the hardest
-  planning and nuanced big-picture analysis (understanding a whole codebase to
-  find the gaps or set direction), **Opus 5** for most planning and for complex
-  execution, and **Sonnet** for basic planning and straightforward execution.
-  Sonnet is the floor — Haiku is not part of the ladder. The `implementer` agent
-  runs on Sonnet instead of Opus, and an agent's pinned model is the common case,
-  not a ceiling.
 - Mandate that **all authorship is attributed to the maintainer**
   (`d0sf3t <github@aradex.io>`) with **no Claude/Anthropic** co-author or
   "Generated with" attribution — `CLAUDE.md` §2 + Definition of done, `AGENTS.md`,

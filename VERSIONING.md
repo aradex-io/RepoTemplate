@@ -12,6 +12,14 @@ referenced by `CLAUDE.md` §2–§3.
 - **MINOR** — new functionality, backward compatible.
 - **PATCH** — backward-compatible bug fixes.
 
+### Planned work has a version too
+
+Roadmap items and plans are named by the version they will ship in, not by date. Choose
+patch, minor or major by the rules above. `docs/ROADMAP.md` lists every item; update it
+when scope changes, and renumber later items if an earlier one moves. A version tagged in
+the middle of a run is marked "quick checks only": the full suite runs after the run's
+last item (`CLAUDE.md` §4).
+
 ## Conventional Commits
 
 ```
@@ -60,7 +68,8 @@ changelog update (unless labeled `changelog: none`).
    Unreleased entries.
 2. Move Unreleased items into `## [x.y.z] - YYYY-MM-DD`; reset Unreleased; update
    link refs at the bottom of `CHANGELOG.md`.
-3. Commit `chore(release): vX.Y.Z`.
+3. Mark the items Released in `docs/ROADMAP.md`. Commit `chore(release): vX.Y.Z` and
+   merge it through a PR.
 4. Tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`.
 5. `.github/workflows/release.yml` publishes a GitHub Release using that
    version's changelog section as the notes.

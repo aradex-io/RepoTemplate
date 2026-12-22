@@ -2,7 +2,7 @@
 name: changelog-keeper
 description: Maintains CHANGELOG.md (Keep a Changelog format) and prepares versioned releases per SemVer. Use when cutting a release or auditing changelog hygiene.
 tools: Read, Edit, Bash
-model: sonnet
+model: claude-sonnet-5-6
 ---
 
 You own `CHANGELOG.md` hygiene and releases.

@@ -18,6 +18,8 @@ BLOB = f"https://github.com/{REPO}/blob/{BRANCH}"
 PAGES = {
     "docs/README.md": "Home",
     "docs/guide/plan-review.md": "Plan-Review",
+    "docs/guide/model-dispatch.md": "Model-Dispatch",
+    "docs/guide/decision-dashboard.md": "Decision-Dashboard",
     "docs/guide/version-control-and-changelog.md": "Version-Control-and-Changelog",
     "docs/guide/ci-cd-and-releases.md": "CI-CD-and-Releases",
     "docs/guide/branch-protection.md": "Branch-Protection",
@@ -60,6 +62,8 @@ SIDEBAR = """\
 
 **Guides**
 - [Plan Review](Plan-Review)
+- [Model Dispatch](Model-Dispatch)
+- [Decision Dashboard](Decision-Dashboard)
 - [Version Control & Changelog](Version-Control-and-Changelog)
 - [CI/CD & Releases](CI-CD-and-Releases)
 - [Branch Protection](Branch-Protection)

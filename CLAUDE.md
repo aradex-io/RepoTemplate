@@ -24,25 +24,8 @@ the conflict and stop — do not silently override it.
    tree buildable, tested, documented, and version-controlled.
 5. **Be honest about state.** If tests fail, say so with output. If you skipped a
    step, say that. Never report "done" for work you did not verify.
-6. **Triage every task to the right model by complexity (mandatory).** Match the
-   model to the difficulty of the work — spend the strongest models where they
-   change the outcome, and don't burn them on routine work:
-   - **Fable 5** — the **hardest planning** and the **nuanced, big-picture
-     context and analysis** work only: holding an entire codebase in view to
-     work out where the real gaps are, which direction to steer, and which
-     architectural bet to take. Reach for it when Opus 5 is genuinely not enough.
-   - **Opus 5** — the **default for planning** (writing and reviewing plans,
-     design decisions, non-trivial analysis) **and for complex execution**:
-     implementation that needs real reasoning, spans modules, or is likely to
-     surprise you.
-   - **Sonnet (latest)** — **basic planning** for small, well-scoped changes, and
-     **pure/straightforward execution**: coding an approved plan, changelog
-     edits, mechanical and routine changes.
-   Sonnet is the floor; Haiku is not part of this ladder. The shipped agents
-   encode the common path (`planner`/`plan-reviewer` → Opus 5;
-   `implementer`/`codex-reviewer`/`changelog-keeper` → Sonnet). Escalate a
-   whole-codebase or direction-setting question to Fable 5, and a genuinely
-   complex implementation to Opus 5. Never leave hard planning on Sonnet.
+6. **Orchestrate, and match the model to the task.** The main session dispatches
+   subagents, each on a model chosen by complexity (§4).
 
 ## 2. Version control (strict)
 
@@ -62,7 +45,7 @@ These are hard requirements. CI enforces several of them; the rest are on you.
 - **Atomic commits.** One logical change per commit. Don't mix a refactor with a
   feature. Don't bundle unrelated fixes.
 - **Commit early, commit often, but only green.** Don't commit code that fails
-  the build, lint, or tests unless explicitly told to checkpoint WIP (and then
+  the build, lint, or the quick tests (§4) unless explicitly told to checkpoint WIP (and then
   mark it `wip:` and never push it to a shared branch).
 - **Pushing:** always `git push -u origin <branch>`. Never force-push a shared
   branch. Never push to a branch other than the one assigned to the task without
@@ -77,7 +60,9 @@ These are hard requirements. CI enforces several of them; the rest are on you.
   line, or any other Claude/Anthropic attribution to a commit message, PR body,
   or the history. AI agents write on the maintainer's behalf; the maintainer is
   the sole author of record.
-- **Pull requests are opt-in.** Do not open a PR unless the human explicitly asks.
+- **Every finished item goes through a PR without being asked:** open it, merge it
+  (squash) once checks pass, delete the branch and worktree, then start the next
+  item (§4).
 
 ## 3. Changelog (mandatory)
 
@@ -95,47 +80,111 @@ This repo follows [Keep a Changelog](https://keepachangelog.com) +
 - Releases move `Unreleased` items into a dated, versioned section and bump the
   version per SemVer (feat → minor, fix → patch, breaking → major).
 
-## 4. Plans must be reviewed by Codex (mandatory)
+## 4. Delivery standard (mandatory)
 
-Any non-trivial change (new feature, schema/API change, migration, anything
-touching > ~50 lines or multiple modules) **requires a written plan that has been
-reviewed by Codex before implementation begins.**
+<!-- delivery-standard:begin (v1, shared text: change it in RepoTemplate first, then copy) -->
+These are the owner's standing rules. Where another rule in this repository about models, git, plans or
+testing disagrees, these win, unless the bindings table names it as an owner-approved exception.
 
-Workflow:
+### Orchestrate and dispatch by tier
 
-1. Write the plan to `docs/plans/<YYYY-MM-DD>-<slug>.md` using
-   `docs/plans/TEMPLATE.md`. Cover: goal, approach, files touched, test strategy,
-   risks, rollout.
-2. Run the review:
-   ```bash
-   scripts/codex-review.sh docs/plans/<YYYY-MM-DD>-<slug>.md
-   ```
-   This invokes **`codex exec`** (OpenAI Codex CLI, non-interactive, read-only
-   sandbox) and **appends the review to the plan file as a `## Appendix: Plan
-   Review` section.**
-3. **Read the appendix. Address blocking issues** in the plan (revise and, if the
-   plan changed materially, re-run the review). Only then implement.
+The main session is the orchestrator. It splits the work, dispatches subagents, checks what comes back,
+integrates it and owns the result. Give every subagent a model that fits the difficulty of its task:
 
-**Fallback when Codex isn't installed** (the review still happens, still as an
-appendix, still read-only):
-- a fallback reviewer CLI via `REVIEW_FALLBACK_CMD` (e.g. `advisor`) — set it and
-  re-run the script; or
-- the **`plan-reviewer` agent**, which reads the plan and appends the same
-  `## Appendix: Plan Review` section itself.
+| Tier | Use it for | Claude | Codex |
+|------|-----------|--------|-------|
+| **Top**: most expensive, use rarely | The hardest and most technical reasoning: whole-codebase direction, deep architecture, problems the middle tier could not solve | Fable. For cyber work: Mythos | Astra |
+| **Middle**: the default for thinking | Most reasoning and complex work: plans, reviews, design, difficult implementation | Opus 5.6, including cyber work | Sol 6.1 or 6.2. For cyber work: Sol 6 with Daybreak enabled |
+| **Floor**: cheapest | Straightforward work with low or medium reasoning: coding an approved plan, mechanical edits, bulk reading, changelog and docs | Sonnet 5.6 | Terra 6.1 or 6.2 |
 
-Hard constraints on how the review is produced — do not deviate:
+- **Choose by difficulty, then by provider.** Start at the lowest tier that can do the task. Move up when
+  it fails for lack of reasoning, not for lack of context. Do small jobs inline: a dispatch costs more
+  than a few tool calls.
+- **Use both providers.** Hand bounded work to the other one to preserve usage, and to get a different
+  view of plans, implementations and findings. A review comes from the model family that did not write
+  the work. The `codex-interop` skill has the launcher and the split patterns; `llm-bridge` covers other
+  CLIs.
+- **Brief completely.** State the goal, what to read, what is already known, the limits, the deliverable
+  and how it will be accepted. Give a reviewer the artifact, not your opinion of it. Never put secrets in
+  a prompt.
+- **One writer per working tree.** Reviewers run read-only. Peers do not commit; the orchestrator does.
+- **Treat returned work as a claim.** Check it against the code or a command before relying on it. An
+  empty answer means the job did not run, even if it exited 0.
+- If a provider or model is unavailable, use the same tier on the other provider and say so.
+- Skills, agents and hooks from llm-utilities are installed for the user. Use them by name; never copy
+  them into a repository.
 
-- ✅ Use **`codex exec`** (one-shot, non-interactive). The review is **text
-  appended to the plan markdown file**, recorded in version control alongside the
-  plan.
-- ❌ **Do NOT** open an interactive Codex session / TUI for this.
-- ❌ **Do NOT** use the "Codex bridge" / any Codex MCP server / IDE integration
-  to perform the review.
-- ❌ **Do NOT** let Codex modify files — it runs `--sandbox read-only`. It
-  reviews; it does not implement.
+### Finish one item before starting the next
 
-The plan + its Codex appendix are committed together (`docs(plan): ...`) so the
-review is auditable in history.
+Execute, commit, open a PR, merge it, delete the branch and its worktree. Then start the next item.
+
+- `origin/main` is the truth. Start every branch from a fresh `origin/main`, and confirm the change is
+  there after merging. Bring the primary checkout up to date with a fast-forward.
+- Do not let branches, worktrees or open PRs stack up. When a run ends, none of its own remain, local or
+  remote.
+- Before adding a worktree, count the linked ones (`git worktree list`). At 8 or more, first finish and
+  remove your own completed ones. At 20, do not add another: report the list to the owner.
+- Clean up only what this session created. Look before deleting, and leave other sessions' work alone.
+
+### Test lightly until the end of the run
+
+A **run** is everything the owner asked for in one go: steps a to f of a plan, or versions 2.1 to 2.9.
+
+- **During the run**, use targeted, quick tests of what changed. They must pass before a merge.
+- **Any suite or gate that takes more than 5 minutes runs once, after the last item is complete**: after
+  step f, or after 2.9. Not per push, per plan or per version.
+- Testing and gates stay under about 10% of active development time. If they go over, cut or narrow them.
+- **To finish the run**, the orchestrator runs the full suite and release gates on the merged `main`,
+  fixes failures as new items, and repeats until they pass. The run is not done before that.
+- Report a suite that has not run as not run. A version tagged mid-run is recorded as "quick checks only".
+
+### Plan by version, not by date
+
+- Name roadmaps and plans for the version they deliver: `v2.1.0-<slug>.md`. Dates go inside the file.
+- Keep one roadmap. Regularly list all planned and underway work, give each item a patch, minor or major
+  version, and order, dispatch and execute from that list. The `recalibration` skill does this pass.
+  Update the roadmap in the PR that changes an item's state.
+- Existing date-named files keep their names, so links still work. New ones use versions.
+
+### Plan and review
+
+- Work of medium complexity or higher needs a written plan before code. Small, local fixes do not.
+- The other model family reviews the plan. **Two rounds of review and fix at most.**
+- After round 2, record every open finding in the living planning-deficiencies document with its severity,
+  target version and disposition, then go ahead. The one exception: if a finding could cause data loss, a
+  security exposure or an irreversible action, leave that part unbuilt and ask the owner.
+- **Audit planning-deficiencies at the end of the run**: fix, schedule or close every entry.
+
+### Keep documentation and the dashboard current
+
+- README, help and usage docs change in the same PR as the behavior they describe.
+- Audit documentation regularly, at least at the end of a run: update it, or move it to an archive.
+- Projects of medium size or larger keep a knowledge graph (`graphify` skill). Query it before broad
+  searches, and rebuild it after structural changes.
+- The **decision dashboard** holds questions for the owner, the version roadmap, and graphs of the
+  project's core logic and mechanisms for review. Post a question there instead of guessing, continue with
+  work it does not affect, and read the answers before starting anything that depends on them.
+<!-- delivery-standard:end -->
+
+### Bindings for this repository
+
+| Rule | Here |
+|------|------|
+| Roadmap | `docs/ROADMAP.md` (authoritative); the dashboard shows the same releases |
+| Plans | `docs/plans/vX.Y.Z-<slug>.md`, from `docs/plans/TEMPLATE.md` |
+| Plan review | `scripts/codex-review.sh <plan>`; add `REVIEW_CYBER=1` for security work. It appends `## Appendix: Plan Review` and refuses a third round |
+| Planning deficiencies | `docs/planning-deficiencies.md` |
+| Quick tests / full suite | `scripts/test.sh` / `scripts/test.sh full` |
+| Dashboard | `scripts/decision-dashboard.sh`, pinned by `scripts/decision-dashboard.lock` |
+| Knowledge graph | `graphify-out/` (git-ignored, rebuilt locally) |
+| Model IDs and launch commands | `docs/guide/model-dispatch.md` |
+| Owner-approved exceptions | none |
+
+**How plan reviews are produced.** Always one-shot and read-only: `codex exec`, never an
+interactive session, a Codex MCP server or an IDE integration. The reviewer edits nothing;
+the script appends its text to the plan, and both are committed together. If Codex is
+missing (exit 3), set `REVIEW_FALLBACK_CMD` or use the `plan-reviewer` agent. Never
+fabricate a review. If Codex wrote the plan, `plan-reviewer` reviews it.
 
 ## 5. Repository layout
 
@@ -144,7 +193,9 @@ review is auditable in history.
 | `src/`           | Application/library source. The product.                       |
 | `tests/`         | Automated tests. Mirror `src/` structure.                      |
 | `docs/`          | Human docs: architecture, ADRs, plans.                         |
-| `docs/plans/`    | Implementation plans + their Codex review appendices.          |
+| `docs/ROADMAP.md` | All planned and underway work, by version.                    |
+| `docs/plans/`    | Implementation plans + their review appendices.                |
+| `docs/planning-deficiencies.md` | Findings left open after two review rounds.     |
 | `docs/adr/`      | Architecture Decision Records (one decision per file).         |
 | `scripts/`       | Dev/CI automation. Executable, POSIX-friendly.                 |
 | `offline/`       | **Git-ignored.** Local scratch, experiments, large/private data. Never relied on by code or CI. |
@@ -156,19 +207,22 @@ review is auditable in history.
 A task is done only when **all** hold:
 
 - [ ] Code builds and lint passes.
-- [ ] Tests written/updated and **passing** (`scripts/test.sh`).
+- [ ] Tests written/updated for the change, and the quick tests **pass**.
 - [ ] `CHANGELOG.md` updated (or honest `changelog: none`).
-- [ ] Conventional, atomic commits on the correct branch.
-- [ ] For non-trivial work: plan exists in `docs/plans/` **with** a Codex review
-      appendix, and blocking issues are resolved.
-- [ ] Each task ran on the complexity-appropriate model per §1.6 (Fable 5 for the
-      hardest planning and big-picture analysis · Opus 5 for most planning and
-      complex execution · Sonnet for basic planning and straightforward
-      execution).
+- [ ] Medium or larger work: a version-named plan with a review appendix; open
+      findings resolved or recorded in `docs/planning-deficiencies.md`.
+- [ ] Docs/ADR, roadmap and dashboard updated if this change affects them.
+- [ ] No secrets, no stray files, `offline/` not referenced.
+- [ ] Conventional, atomic commits; PR merged into `main`; branch and worktree gone.
 - [ ] Commits/PRs attributed to the maintainer (`d0sf3t <github@aradex.io>`); no
       Claude/Anthropic co-author or "Generated with" attribution anywhere.
-- [ ] Docs/ADR updated if behavior or architecture changed.
-- [ ] No secrets, no stray files, `offline/` not referenced.
+
+A **run** is done only when, in addition:
+
+- [ ] `scripts/test.sh full` and any release gates pass on the merged `main`; the
+      roadmap records the commit they ran on.
+- [ ] `docs/planning-deficiencies.md` is audited, and docs are updated or archived.
+- [ ] None of the run's branches, worktrees or PRs remain.
 
 ## 7. Commands
 
@@ -178,9 +232,11 @@ call these, not raw tool invocations.
 | Command                         | Does                                  |
 |---------------------------------|---------------------------------------|
 | `scripts/bootstrap.sh`          | Install deps / set up the environment |
-| `scripts/test.sh`               | Run the full test suite               |
+| `scripts/test.sh`               | Quick tests, used during a run        |
+| `scripts/test.sh full`          | Full suite, once at the end of a run  |
 | `scripts/lint.sh`               | Lint + format check                   |
 | `scripts/codex-review.sh PLAN`  | Codex review of a plan → appendix     |
+| `scripts/decision-dashboard.sh` | Fetch and run the decision dashboard  |
 | `scripts/check-changelog.sh`    | Verify changelog was updated          |
 
 ## 8. Memory (claude-mem)
@@ -223,7 +279,7 @@ saved on purpose. Keep it that way.
 - `VERSIONING.md` — Conventional Commits + SemVer + release process in detail.
 - `CONTRIBUTING.md` — human contributor guide.
 - `docs/` — the wiki; low-level reference for every mechanism. Start at
-  `docs/README.md`, then `docs/guide/` (plan review, version control, CI/CD,
-  branch protection, scripts, agents).
+  `docs/README.md`, then `docs/guide/` (model dispatch, plan review, decision
+  dashboard, version control, CI/CD, branch protection, scripts, agents).
 - `docs/architecture/overview.md` — system map (yours to fill in).
 - `docs/adr/` — why decisions were made.
