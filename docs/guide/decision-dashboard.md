@@ -40,8 +40,9 @@ under the directory printed by `scripts/decision-dashboard.sh path`.
 `.tools/decision-dashboard/<commit>` (git-ignored) and runs it. `scripts/bootstrap.sh` fetches it too, and
 only warns if it cannot.
 
-- **The default source is a path on the owner's host**, because the tool has no published remote. On any
-  other machine, set `DECISION_DASHBOARD_SOURCE` to a repository that contains the pinned commit.
+- **The default source is a private GitHub repository**, `jeremylaratro/decision-dashboard`. The machine
+  needs Git access to it: run `gh auth setup-git` once, or give CI a read-only token for that repository.
+  Without access, set `DECISION_DASHBOARD_SOURCE` to another clone that contains the pinned commit.
 - **`DECISION_DASHBOARD_HOME`** uses an existing checkout. It must be clean and at the pinned commit.
 - **To upgrade:** change `ref` to the new full commit, run `check`, restart a running server, and commit
   the lock file. To roll back, restore the old `ref` and restart. Questions and answers are not affected.
