@@ -25,7 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `codex-review.sh`: `REVIEW_WIDEN=1` runs one third round on the full mechanism.
 - **Decision dashboard dependency:** `scripts/decision-dashboard.sh` fetches the tool at
   the exact commit in `scripts/decision-dashboard.lock` and runs it for this repository.
-  `bootstrap.sh` fetches it and only warns if the source is unreachable.
+  `bootstrap.sh` fetches it and only warns if the source is unreachable. The pinned
+  version labels the release planning columns by version.
 - `docs/ROADMAP.md` (all work, by version) and `docs/planning-deficiencies.md` (findings
   left open after two reviews), plus guides for model dispatch and the dashboard.
 - `tests/scripts/run.sh`: checks for the template's own scripts, run by `test.sh`.
