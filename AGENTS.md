@@ -34,6 +34,8 @@ agent, and this file only summarizes it.
   over-engineer it for internal or in-development work.
 - **Keep docs, the knowledge graph and the decision dashboard current.** Owner
   questions go to the dashboard, not into chat.
+- **Each project keeps a small library of its own agents and skills.** The
+  `project-library` skill builds it; `docs/PROJECT-LIBRARY.md` lists it.
 - **Template updates** come in through the `template-sync` skill in `.agents/skills/`.
 
 ## Version control

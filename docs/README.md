@@ -23,6 +23,7 @@ the **low-level reference** for how every mechanism works and how to operate it.
 - [`ROADMAP.md`](./ROADMAP.md) — all planned and underway work, by version.
 - [`planning-deficiencies.md`](./planning-deficiencies.md) — medium and lower findings deferred after review.
 - [`THREAT-MODEL.md`](./THREAT-MODEL.md) — this project's security posture, which sets how much security work it gets.
+- [`PROJECT-LIBRARY.md`](./PROJECT-LIBRARY.md) — this project's own agents and skills.
 - [`adr/`](./adr) — Architecture Decision Records, one decision per file. Start
   from [`adr/0001-record-architecture-decisions.md`](./adr/0001-record-architecture-decisions.md).
 - [`plans/`](./plans) — implementation plans and their review appendices. Use

@@ -116,6 +116,7 @@ flowchart LR
 ├── VERSIONING.md           # Conventional Commits + SemVer + releases
 ├── CHANGELOG.md            # Keep a Changelog
 ├── .claude/                # settings · agents · slash commands
+├── .agents/skills/         # project skills for Codex and Claude
 ├── .github/                # workflows · rulesets · issue/PR templates · CODEOWNERS
 ├── docs/                   # the wiki: architecture · adr · plans · guide · ROADMAP · planning-deficiencies
 ├── scripts/                # bootstrap · test · lint · codex-review · decision-dashboard · check-changelog · setup-branch-protection
@@ -153,6 +154,7 @@ Full detail: **[docs/guide/branch-protection.md](./docs/guide/branch-protection.
 - [ ] `scripts/{bootstrap,test,lint}.sh` — wire to your stack (see note).
 - [ ] `docs/architecture/overview.md` — describe your real system.
 - [ ] `docs/ROADMAP.md` — replace the template's own entries.
+- [ ] `docs/PROJECT-LIBRARY.md` — once there is real code, ask an agent to "build the project library".
 - [ ] Decision dashboard — run `init` with a project name and a free port.
 - [ ] `CLAUDE.md` §2 — the maintainer identity, if it is not yours.
 

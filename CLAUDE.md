@@ -82,7 +82,7 @@ This repo follows [Keep a Changelog](https://keepachangelog.com) +
 
 ## 4. Delivery standard (mandatory)
 
-<!-- delivery-standard:begin (v2, shared text: change it in RepoTemplate first, then copy) -->
+<!-- delivery-standard:begin (v3, shared text: change it in RepoTemplate first, then copy) -->
 These are the owner's standing rules. Where another rule in this repository about models, git, plans or
 testing disagrees, these win, unless the bindings table names it as an owner-approved exception.
 
@@ -113,6 +113,9 @@ integrates it and owns the result. Give every subagent a model that fits the dif
 - If a provider or model is unavailable, use the same tier on the other provider and say so.
 - Skills, agents and hooks from llm-utilities are installed for the user. Use them by name; never copy
   them into a repository.
+- **Each project keeps a small library of its own agents and skills**, for recurring work that needs
+  knowledge of that project. The `project-library` skill builds it: define the needs, research, author,
+  review, finalize. Build it once the project has real code, and review it at the end of a run.
 
 ### Finish one item before starting the next
 
@@ -209,6 +212,7 @@ that depends on an attacker the threat model rules out is not a finding.
 | Dashboard | `scripts/decision-dashboard.sh`, pinned by `scripts/decision-dashboard.lock` |
 | Knowledge graph | `graphify-out/` (git-ignored, rebuilt locally) |
 | Model IDs and launch commands | `docs/guide/model-dispatch.md` |
+| Project library | `docs/PROJECT-LIBRARY.md`: not built. The template has no project of its own; a project made from it builds one |
 | Template sync | This is the template. In a project made from it, put the template commit it was last synced with here |
 | Owner-approved exceptions | none |
 
@@ -228,6 +232,7 @@ fabricate a review. If Codex wrote the plan, `plan-reviewer` reviews it.
 | `docs/ROADMAP.md` | All planned and underway work, by version.                    |
 | `docs/plans/`    | Implementation plans + their review appendices.                |
 | `docs/planning-deficiencies.md` | Medium and lower findings deferred after review. |
+| `docs/PROJECT-LIBRARY.md` | The project's own agents and skills: needs, index, sources. |
 | `docs/THREAT-MODEL.md` | Security posture: how much security work, and which. |
 | `.agents/skills/` | Project skills for Codex and Claude (linked from `.claude/skills/`). |
 | `docs/adr/`      | Architecture Decision Records (one decision per file).         |
