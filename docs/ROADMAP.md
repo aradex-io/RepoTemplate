@@ -28,3 +28,4 @@ A run is a set of items delivered together. The full suite runs once, after the 
 |-----|-------|-------------------------------|----------------------|
 | 22 Dec 2026 | v0.3.0, plus its rollout to the seven projects | `84dce6c`: `scripts/test.sh full` passed (27 checks) | Yes, no entries |
 | 23 Dec 2026 | v0.4.0 | `b0d37e6`: `scripts/test.sh full` passed (30 checks) | Yes, no entries |
+| 23 Dec 2026 | Delivery standard v3, dashboard pin and project libraries in the seven projects | Not run in the projects: instructions and docs only. RepoTemplate: `scripts/test.sh full` on the final commit | Yes, no entries |
