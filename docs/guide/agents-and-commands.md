@@ -41,6 +41,18 @@ tier.
 | [`/codex-review <plan>`](../../.claude/commands/codex-review.md) | Run `scripts/codex-review.sh` on a plan and summarize the appendix. |
 | [`/release [bump]`](../../.claude/commands/release.md) | Roll `Unreleased` into a versioned section and prep the release commit/tag. |
 
+## Project skill: `project-library`
+
+[`.agents/skills/project-library/SKILL.md`](../../.agents/skills/project-library/SKILL.md) builds the
+project's own small set of agents and skills: define the needs, research, author, review, finalize. Ask
+for it with "build the project library". The result is listed in
+[`PROJECT-LIBRARY.md`](../PROJECT-LIBRARY.md). The agents above are the template's workflow roles; the
+library adds what only this project needs.
+
+Skills are one file for both CLIs. An agent has a Markdown file in `.claude/agents/` with the
+instructions, and a short TOML file in `.codex/agents/` that points to it. Codex loads project agents
+only when the project is trusted.
+
 ## Project skill: `template-sync`
 
 [`.agents/skills/template-sync/SKILL.md`](../../.agents/skills/template-sync/SKILL.md) tells an

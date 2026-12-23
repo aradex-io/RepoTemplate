@@ -15,6 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   so real commits are validated but the auto-generated `Merge …` commit is skipped.
 
 ### Added
+- **`project-library` skill** and `docs/PROJECT-LIBRARY.md`: each project builds a small
+  set of its own agents and skills (needs, research, author, review, finalize). The
+  shared delivery standard is now v3.
 - **`template-sync` skill** for Codex (`.agents/skills/`) and Claude (`.claude/skills/`):
   how a project brings in template updates without losing its own instructions.
 - **`docs/THREAT-MODEL.md`:** each project states its security posture, and security
